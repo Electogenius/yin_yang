@@ -10,15 +10,26 @@ void setup() {
   // game = new Game(6, 6);
   setMode(0);
   
+  // immediately run start command
   command = "start";
   runCommand();
+  
+  frameRate(300);
 }
 
+boolean tracing = false; int ii = 0;
 void draw() {
-  
+  if (mode == 1) {
+    //game.grid.drawGrid();
+    if (!tracing || ii >= game.moves.size()) return;
+    Integer[] arr = game.moves.get(ii++);
+    game.grid.grid[arr[0]][arr[1]] = arr[2] == 1 ? CellState.WHITE : CellState.BLACK;
+    game.grid.drawGrid();
+    game.display("Move "+ii);
+  }
 }
 void mousePressed() {
-  if (mode == 1) game.grid.onClick();
+  if (mode == 1) game.onClick();
 }
 
 void setMode(int m) {
@@ -33,7 +44,14 @@ void setMode(int m) {
 }
 
 void keyPressed() {
-  if (mode == 1) return;
+  if (mode == 1) {
+    // in-game keyboard commands
+    if (key == 't') println(isSolved(game.grid));
+    if (key == 'b') {backtrack1(game);game.grid.drawGrid();}
+    if (key == 's') {game.grid.wipe();tracing = true;}
+    return;
+  }
+  
   if (keyCode == BACKSPACE) {
     if (command.length()>0)
       command = command.substring(0, command.length()-1);
@@ -50,7 +68,8 @@ void keyPressed() {
 void runCommand() {
   if (command.equals("start")) {
     if (game == null) {
-      game = new Game(6, 6);
+      game = new Game(40, 40);
+      game.grid = test.toGrid();
     }
     setMode(1);
   }

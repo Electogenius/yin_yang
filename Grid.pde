@@ -48,6 +48,13 @@ class Grid {
     int[] coords = gridToCoords(i, j);
     fill(cellColor(grid[i][j]));
     circle(coords[0], coords[1], r - 10);
+    if (grid[i][j].isFixed) {
+      push();
+      noStroke();
+      fill(0xff888888);
+      circle(coords[0], coords[1], 20);
+      pop();
+    }
   }
 
   void drawGrid() {
@@ -62,7 +69,7 @@ class Grid {
   }
 
   int cellColor(CellState s) {
-    return s == CellState.UNSET ? 0xff55aa55 : s.isWhite ? 0 : 0xffffffff;
+    return s == CellState.UNSET ? 0xff55aa55 : !s.isWhite ? 0 : 0xffffffff;
   }
 
   void setCell(int i, int j, CellState next) {
@@ -90,24 +97,25 @@ class Grid {
       }
     }
   }
-
-  void onClick() {
-    int[] coords = coordsToGrid(mouseX, mouseY);
-    if (coords[0] >= 0 && coords[1] >= 0 && coords[0] < w && coords[1] < h) {
-      // valid grid coord
-      cycleCell(coords[0], coords[1], mouseButton == RIGHT);
-      drawGrid();
-      check2x2(this);
-    }
+  
+  boolean isInside(int i, int j) {
+    return i >= 0 && j >= 0 && i < w && j < h;
   }
   
   void highlight(int i, int j) { // highlight a cell
-    drawCell(i, j);
+    //drawCell(i, j);
     int[] coords = gridToCoords(i, j);
     push();
     noFill();
     stroke(0xffff0000); strokeWeight(5);
     circle(coords[0], coords[1], r - 10);
     pop();
+  }
+  
+  void wipe() {
+    for (int i = 0; i < w; i++) for (int j = 0; j < h; j++) {
+      if (!grid[i][j].isFixed) grid[i][j] = CellState.UNSET;
+    }
+    drawGrid();
   }
 }

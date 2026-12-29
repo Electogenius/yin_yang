@@ -38,8 +38,7 @@ static boolean solve(Game game, int index) {
   return false;
 }
 static void undo(Game game, int i, int j) {
-  game.grid.grid[i][j] = CellState.UNSET;
-  
+  game.set(i, j, CellState.UNSET);
 }
 static boolean check2x2(Game game, int i, int j) {
   for (int x = i - 1; x <= i; x++) {

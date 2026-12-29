@@ -45,8 +45,14 @@ void draw() {
   updateControls();
 
   background(0xff468c48);
+  Grid activeGrid = player != null ? player.grid : game.grid;
   if (player != null) player.draw();
   else game.grid.drawGrid();
+
+  textSize(24);
+  textAlign(RIGHT, CENTER);
+  fill(0xffffffff);
+  text("Score: " + activeGrid.score() + " / " + activeGrid.totalCoins(), GRID_X + GRID_SIZE, 40);
 
   textSize(24);
   textAlign(LEFT, CENTER);

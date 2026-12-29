@@ -1,18 +1,14 @@
 // Stores the state of a grid cell
 enum CellState {
-  UNSET(false, false, false),
-    WHITEFIXED(true, true, true),
-    BLACKFIXED(false, true, true),
-    WHITE(true, false, true),
-    BLACK(false, false, true);
+  UNSET(false, false),
+    WHITE(true, true),
+    BLACK(false, true);
 
   final boolean isWhite;
-  final boolean isFixed;
   final boolean isSet;
 
-  CellState(boolean isWhite, boolean isFixed, boolean isSet) {
+  CellState(boolean isWhite, boolean isSet) {
     this.isWhite = isWhite;
-    this.isFixed = isFixed;
     this.isSet = isSet;
   }
 }
@@ -23,6 +19,7 @@ final int GRID_X = 160, GRID_Y = 130, GRID_SIZE = 680;
 // stores state of a full grid and takes care of rendering
 class Grid {
   CellState[][] grid;
+  int[][] coins;
   int w;
   int h;
   float cs; // cell size
@@ -33,9 +30,39 @@ class Grid {
     this.cs = (float) GRID_SIZE / max(w, h);
     this.r = cs * 0.8;
     grid = new CellState[w][h];
+    coins = new int[w][h];
     for (int i = 0; i < w; i++) for (int j = 0; j < h; j++) {
       grid[i][j] = CellState.UNSET;
+      coins[i][j] = 0;
     }
+  }
+
+  int getCoins(int i, int j) {
+    return coins[i][j];
+  }
+
+  void setCoins(int i, int j, int value) {
+    coins[i][j] = value;
+  }
+
+  // sum of coins in white cells currently placed on the grid
+  int score() {
+    int total = 0;
+    for (int i = 0; i < w; i++) for (int j = 0; j < h; j++) {
+      if (grid[i][j].isSet && grid[i][j].isWhite) {
+        total += coins[i][j];
+      }
+    }
+    return total;
+  }
+
+  // sum of all coins on the grid
+  int totalCoins() {
+    int total = 0;
+    for (int i = 0; i < w; i++) for (int j = 0; j < h; j++) {
+      total += coins[i][j];
+    }
+    return total;
   }
 
   // centre of a cell on screen
@@ -68,9 +95,19 @@ class Grid {
       fill(cellColor(s));
       circle(c[0], c[1] + r * 0.02, r * 0.96);
     }
-    if (s.isFixed) {
-      fill(0xff888888);
-      circle(c[0], c[1], r * 0.16);
+    String label = str(coins[i][j]);
+    float sizeFactor = label.length() >= 3 ? 0.30 : label.length() == 2 ? 0.38 : 0.44;
+    textSize(r * sizeFactor);
+    textAlign(CENTER, CENTER);
+    if (!s.isSet) {
+      fill(0xffffffff);
+      text(label, c[0], c[1] + r * 0.01);
+    } else if (s.isWhite) {
+      fill(0xff1f1f24);
+      text(label, c[0], c[1] - r * 0.02);
+    } else {
+      fill(0xffd8d8d0);
+      text(label, c[0], c[1] - r * 0.02);
     }
     pop();
   }
@@ -96,7 +133,6 @@ class Grid {
 
   void cycleCell(int i, int j, boolean right) {
     var cur = grid[i][j];
-    if (cur.isFixed) return;
     if (!right) {
       if (cur == CellState.UNSET) {
         grid[i][j] = CellState.BLACK;

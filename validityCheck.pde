@@ -55,6 +55,6 @@ static int count(Grid grid, CellState[] states) {
 // check if the grid is fully solved
 static boolean isSolved(Grid grid) {
   return count(grid, new CellState[] { CellState.UNSET }) == 0 && check2x2(grid)
-    && countComponents(grid, new CellState[] { CellState.WHITE, CellState.WHITEFIXED }) == 1
-    && countComponents(grid, new CellState[] { CellState.BLACK, CellState.BLACKFIXED }) == 1;
+    && countComponents(grid, new CellState[] { CellState.WHITE }) == 1
+    && countComponents(grid, new CellState[] { CellState.BLACK }) == 1;
 }

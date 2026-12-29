@@ -17,15 +17,25 @@ class Game {
   }
 
   void set(int i, int j, CellState state) {
-    if (!state.isFixed && !this.grid.grid[i][j].isFixed) {
-      this.grid.grid[i][j] = state;
-      moveCount++;
-      moves.add(new Integer[] {i, j, !state.isSet ? -1 : state.isWhite ? 1 : 0});
-    }
+    this.grid.grid[i][j] = state;
+    moveCount++;
+    moves.add(new Integer[] {i, j, !state.isSet ? -1 : state.isWhite ? 1 : 0});
   }
 
   CellState get(int i, int j) {
     return this.grid.grid[i][j];
+  }
+
+  int getCoins(int i, int j) {
+    return this.grid.getCoins(i, j);
+  }
+
+  int score() {
+    return this.grid.score();
+  }
+
+  int totalCoins() {
+    return this.grid.totalCoins();
   }
 
   boolean isInside(int i, int j) {
@@ -41,7 +51,13 @@ class Game {
     int[] coords = grid.coordsToGrid(x, y);
     if (isInside(coords[0], coords[1])) {
       grid.cycleCell(coords[0], coords[1], right);
-      display(isSolved(grid) ? "Solved!" : "");
+      if (isSolved(grid)) {
+        display("Solved! Score: " + score());
+      } else if (count(grid, new CellState[] { CellState.UNSET }) == 0) {
+        display("Invalid board (violates rules)");
+      } else {
+        display("");
+      }
     }
   }
 }

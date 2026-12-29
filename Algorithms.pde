@@ -16,6 +16,6 @@ class Algorithm {
 
 // To add an algorithm, write its function in a new tab and add a line here.
 Algorithm[] algorithms = {
-  new Algorithm("Backtracking", game -> backtrack1(game)),
-  new Algorithm("Backtracking 2", game -> backtrack2(game)),
+  new Algorithm("Branch & Bound 1", game -> branchAndBound1(game)),
+  new Algorithm("Branch & Bound 2", game -> branchAndBound2(game)),
 };

@@ -1,17 +1,19 @@
-# Yin_Yang Backtracking
+# Yin_Yang Branch-and-Bound
 
 A Processing implementation of the yin-yang puzzle game along with various algorithms for solving the game with multiple strategies
 
 ## Rules
-- The grid must entirely be filled with black or white cells.
-- All white cells must be connected together and all black cells must be connected together (connected means connected by horizontal/vertical movement, not diagonal)
-- No 2x2 square of any color can be formed
+- Every cell stores a number of coins (0–99).
+- The grid must be entirely filled with black or white cells (there are no fixed/clue cells).
+- All white cells must be connected together and all black cells must be connected together (connected means connected by horizontal/vertical movement, not diagonal).
+- No 2x2 square of any color can be formed.
+- **Score** is the total number of coins in white cells. The goal is to find a valid coloring that **minimizes** the score.
 
 # Algorithms implemented
-1. Backtracking
-	1. A simple backtracking that searches through the grid column-wise and prunes branches where the no-2x2 rule is violated. Connectedness is checked at leaf nodes of the state space tree.
-2. Backtracking 2
-	1. An empty function in `backtrack2.pde`, ready to be written.
+1. Branch & Bound 1 (`branchAndBound1.pde`)
+	1. Placeholder currently holding the original column-wise backtracking search that prunes branches where the no-2x2 rule is violated and checks connectedness at leaf nodes.
+2. Branch & Bound 2 (`branchAndBound2.pde`)
+	1. An empty function in `branchAndBound2.pde`, ready to be written.
 
 ## Controls
 - **User plays:** left click cycles a cell through black, white and empty. Right click cycles the other way.
@@ -21,8 +23,8 @@ A Processing implementation of the yin-yang puzzle game along with various algor
 - **Reset:** clears your cells, or returns the playback to move 0.
 
 ## Adding an algorithm
-1. Write a function that takes a `Game`, in a new tab. Read cells with `game.get` and change them with `game.set`, which records every move.
+1. Write a function that takes a `Game`, in a new tab. Read cells with `game.get`, read coins with `game.getCoins` / `game.score` / `game.totalCoins`, and change cells with `game.set`, which records every move.
 2. Add a line for it to `algorithms` in `Algorithms.pde`.
 
 ## Adding a level
-Add it to `levels` in `Level.pde`. Each string is one row: `W` is white, `B` is black and `.` is empty. Boards must be square.
+Add it to `levels` in `Level.pde` using a square `int[][]` matrix literal where each inner array is one row of coin counts (0–99).

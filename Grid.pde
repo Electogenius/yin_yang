@@ -17,59 +17,77 @@ enum CellState {
   }
 }
  
+// the square part of the window that the grid is drawn in
+final int GRID_X = 160, GRID_Y = 130, GRID_SIZE = 680;
+
 // stores state of a full grid and takes care of rendering
 class Grid {
   CellState[][] grid;
   int w;
   int h;
-  int cw, ch; // cell width and cell height
-  int r; // radius
+  float cs; // cell size
+  float r; // cell diameter
   Grid (int w, int h) {
     this.w = w;
     this.h = h;
-    this.cw = (width / (w + 3));
-    this.ch = (height / (h + 3));
-    this.r = min(cw, ch);
+    this.cs = (float) GRID_SIZE / max(w, h);
+    this.r = cs * 0.8;
     grid = new CellState[w][h];
     for (int i = 0; i < w; i++) for (int j = 0; j < h; j++) {
       grid[i][j] = CellState.UNSET;
     }
   }
 
-  int[] gridToCoords(int i, int j) {
-    return new int[] {cw * (i + 2), ch * (j + 2)};
+  // centre of a cell on screen
+  float[] gridToCoords(int i, int j) {
+    return new float[] {GRID_X + cs * (i + 0.5), GRID_Y + cs * (j + 0.5)};
   }
 
   int[] coordsToGrid(int x, int y) {
-    return new int[] {round((float) x / cw) - 2, round((float) y / ch) - 2};
+    return new int[] {floor((x - GRID_X) / cs), floor((y - GRID_Y) / cs)};
   }
-  
+
   void drawCell(int i, int j) {
-    int[] coords = gridToCoords(i, j);
-    fill(cellColor(grid[i][j]));
-    circle(coords[0], coords[1], r - 10);
-    if (grid[i][j].isFixed) {
-      push();
-      noStroke();
-      fill(0xff888888);
-      circle(coords[0], coords[1], 20);
-      pop();
-    }
-  }
-
-  void drawGrid() {
+    float[] c = gridToCoords(i, j);
+    CellState s = grid[i][j];
     push();
-    //noStroke();
-    strokeWeight(5);
-
-    for (int i = 0; i < w; i++) for (int j = 0; j < h; j++) {
-      drawCell(i, j);
+    noStroke();
+    if (s.isSet) {
+      // soft shadow below the cell: faint circles stacked on each other
+      fill(0, 14);
+      for (int k = 0; k < 6; k++) circle(c[0] + r * 0.02, c[1] + r * 0.04, r * (1 + k * 0.02));
+      // darker rim, then the face
+      fill(s.isWhite ? 0xffd2d2cc : 0xff000000);
+      circle(c[0], c[1], r);
+      fill(cellColor(s));
+      circle(c[0], c[1] - r * 0.012, r * 0.95);
+    } else {
+      // empty cells look slightly sunken
+      fill(0xff3c803f);
+      circle(c[0], c[1], r);
+      fill(cellColor(s));
+      circle(c[0], c[1] + r * 0.02, r * 0.96);
+    }
+    if (s.isFixed) {
+      fill(0xff888888);
+      circle(c[0], c[1], r * 0.16);
     }
     pop();
   }
 
+  void drawGrid() {
+    push();
+    noStroke();
+    fill(0xff55aa55);
+    rect(GRID_X - 10, GRID_Y - 10, cs * w + 20, cs * h + 20, 18);
+    pop();
+    for (int i = 0; i < w; i++) for (int j = 0; j < h; j++) {
+      drawCell(i, j);
+    }
+  }
+
   int cellColor(CellState s) {
-    return s == CellState.UNSET ? 0xff55aa55 : !s.isWhite ? 0 : 0xffffffff;
+    return s == CellState.UNSET ? 0xff4b984c : s.isWhite ? 0xfffafaf6 : 0xff26262a;
   }
 
   void setCell(int i, int j, CellState next) {
@@ -103,19 +121,12 @@ class Grid {
   }
   
   void highlight(int i, int j) { // highlight a cell
-    //drawCell(i, j);
-    int[] coords = gridToCoords(i, j);
+    float[] c = gridToCoords(i, j);
     push();
     noFill();
-    stroke(0xffff0000); strokeWeight(5);
-    circle(coords[0], coords[1], r - 10);
+    stroke(0xffffc83d);
+    strokeWeight(5);
+    circle(c[0], c[1], r * 1.08);
     pop();
-  }
-  
-  void wipe() {
-    for (int i = 0; i < w; i++) for (int j = 0; j < h; j++) {
-      if (!grid[i][j].isFixed) grid[i][j] = CellState.UNSET;
-    }
-    drawGrid();
   }
 }

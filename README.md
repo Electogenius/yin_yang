@@ -7,13 +7,13 @@ A Processing implementation of the yin-yang puzzle game along with various algor
 - The grid must be entirely filled with black or white cells (there are no fixed/clue cells).
 - All white cells must be connected together and all black cells must be connected together (connected means connected by horizontal/vertical movement, not diagonal).
 - No 2x2 square of any color can be formed.
-- **Score** is the total number of coins in white cells. The goal is to find a valid coloring that **minimizes** the score.
+- **Score** is the total number of coins in white cells. The goal is to find a valid coloring that **maximizes** the score.
 
 # Algorithms implemented
 1. Branch & Bound 1 (`branchAndBound1.pde`)
-	1. Placeholder currently holding the original column-wise backtracking search that prunes branches where the no-2x2 rule is violated and checks connectedness at leaf nodes.
-2. Branch & Bound 2 (`branchAndBound2.pde`)
-	1. An empty function in `branchAndBound2.pde`, ready to be written.
+	1. Depth-first Branch & Bound with a naive upper bound (`currentScore + remainingCoins`) and same-color 2x2 pruning.
+2. Branch & Bound 2 (`branchAndBound2.pde` + `MinHeap.pde`)
+	1. Best-first Branch & Bound using a custom binary Min-Heap (ordered by highest upper bound first), largest-coin-first branching, a tighter greedy vertex-disjoint 2x2 upper bound, checkerboard & same-color 2x2 pruning, BFS reachability (`canConnect`), and 1-step locked-cell lookahead (`checkLockedCells`).
 
 ## Controls
 - **User plays:** left click cycles a cell through black, white and empty. Right click cycles the other way.
